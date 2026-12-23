@@ -77,6 +77,7 @@ jobs:
           apk_expansion/SALT=""
           apk_expansion/public_key=""
           permissions/custom_permissions=PackedStringArray()
+          EOF
           mkdir -p ~/.config/godot ~/.android
           if [ ! -f ~/.android/debug.keystore ]; then
             keytool -genkeypair -v -keystore ~/.android/debug.keystore -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US"
@@ -94,8 +95,12 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF2
+          mkdir -v -p build
           godot --headless --export-debug "Android" build/jeffrey.apk
+          ls -lh build
+          cp build/jeffrey.apk "$GITHUB_WORKSPACE/jeffrey.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: jeffrey-apk
-          path: "**/build/jeffrey.apk"
+          path: jeffrey.apk
+          if-no-files-found: error
