@@ -20,7 +20,13 @@ jobs:
           PROJECT_DIR=$(dirname "$(find . -name project.godot -print -quit)")
           echo "Proyecto en: $PROJECT_DIR"
           cd "$PROJECT_DIR"
-          cat > export_presets.cfg <<'EOF'
+          ls -la
+          if [ ! -f icon.svg ]; then
+            cat > icon.svg <<'EOF3'
+          <svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><rect width="192" height="192" fill="#000000"/><text x="96" y="115" font-size="80" text-anchor="middle" fill="#ffffff">J</text></svg>
+          EOF3
+          fi
+          cat > export_presets.cfg <<EOF
           [preset.0]
           name="Android"
           platform="Android"
@@ -44,12 +50,18 @@ jobs:
           gradle_build/android_source_template=""
           gradle_build/compress_native_libraries=false
           gradle_build/export_format=0
-          gradle_build/min_sdk=""
-          gradle_build/target_sdk=""
+          gradle_build/min_sdk="24"
+          gradle_build/target_sdk="33"
           architectures/armeabi-v7a=false
           architectures/arm64-v8a=true
           architectures/x86=false
           architectures/x86_64=false
+          keystore/debug="$HOME/.android/debug.keystore"
+          keystore/debug_user="androiddebugkey"
+          keystore/debug_password="android"
+          keystore/release="$HOME/.android/debug.keystore"
+          keystore/release_user="androiddebugkey"
+          keystore/release_password="android"
           version/code=1
           version/name="1.0"
           package/unique_name="com.example.jeffrey"
@@ -61,9 +73,9 @@ jobs:
           package/show_in_android_tv=false
           package/show_in_launcher=true
           package/show_as_launcher_app=false
-          launcher_icons/main_192x192=""
-          launcher_icons/adaptive_foreground_432x432=""
-          launcher_icons/adaptive_background_432x432=""
+          launcher_icons/main_192x192="res://icon.svg"
+          launcher_icons/adaptive_foreground_432x432="res://icon.svg"
+          launcher_icons/adaptive_background_432x432="res://icon.svg"
           graphics/opengl_debug=false
           xr_features/xr_mode=0
           screen/immersive_mode=true
@@ -86,6 +98,7 @@ jobs:
           ANDROID_SDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}
           echo "Java: $JAVA_SDK"
           echo "Android SDK: $ANDROID_SDK"
+          ls "$ANDROID_SDK/build-tools" || true
           cat > ~/.config/godot/editor_settings-4.tres <<EOF2
           [gd_resource type="EditorSettings" format=3]
           [resource]
@@ -96,7 +109,7 @@ jobs:
           export/android/debug_keystore_pass = "android"
           EOF2
           mkdir -v -p build
-          godot --headless --export-debug "Android" build/jeffrey.apk
+          godot --headless --verbose --export-debug "Android" build/jeffrey.apk
           ls -lh build
           cp build/jeffrey.apk "$GITHUB_WORKSPACE/jeffrey.apk"
       - uses: actions/upload-artifact@v4
