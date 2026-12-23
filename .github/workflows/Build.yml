@@ -77,8 +77,23 @@ jobs:
           apk_expansion/SALT=""
           apk_expansion/public_key=""
           permissions/custom_permissions=PackedStringArray()
-          EOF
-          mkdir -v -p build
+          mkdir -p ~/.config/godot ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -v -keystore ~/.android/debug.keystore -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          JAVA_SDK=$(dirname "$(dirname "$(readlink -f "$(which java)")")")
+          ANDROID_SDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}
+          echo "Java: $JAVA_SDK"
+          echo "Android SDK: $ANDROID_SDK"
+          cat > ~/.config/godot/editor_settings-4.tres <<EOF2
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/java_sdk_path = "$JAVA_SDK"
+          export/android/android_sdk_path = "$ANDROID_SDK"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF2
           godot --headless --export-debug "Android" build/jeffrey.apk
       - uses: actions/upload-artifact@v4
         with:
