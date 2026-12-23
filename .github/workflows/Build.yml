@@ -1,0 +1,20 @@
+name: Build Android
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.2.2
+          use-dotnet: false
+      - name: Export
+        run: |
+          mkdir -p build
+          godot --headless --export-release "Android" build/Jeffrey.exe horror.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jeffrey.exe horror
+          path: build/Jeffrey.exe horror.apk
