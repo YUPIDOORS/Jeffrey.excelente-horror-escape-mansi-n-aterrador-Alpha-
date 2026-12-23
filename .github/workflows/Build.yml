@@ -3,18 +3,21 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.2.2
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Godot
-        uses: chickensoft-games/setup-godot@v2
-        with:
-          version: 4.2.2
-          use-dotnet: false
-      - name: Export
+      - name: Descomprimir proyecto
+        run: unzip -o "*.zip"
+      - name: Preparar templates
         run: |
-          mkdir -p build
-          godot --headless --export-release "Android" build/Jeffrey.exe horror.apk
+          mkdir -v -p ~/.local/share/godot/export_templates/
+          mv /root/.local/share/godot/export_templates/4.2.2.stable ~/.local/share/godot/export_templates/4.2.2.stable
+      - name: Exportar APK
+        run: |
+          mkdir -v -p build
+          godot --headless --export-release "Android" build/jeffrey.exe.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Jeffrey.exe horror
-          path: build/Jeffrey.exe horror.apk
+          name: Jeffrey.exe horror escape mansión miedo-apk
+          path: build/juego.apk
